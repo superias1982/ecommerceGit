@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: apigateway
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/myrealm
+          jwk-set-uri: http://localhost:8080/realms/myrealm/protocol/openid-connect/certs
+
+  cloud:
+    gateway:
+
+
+      routes:
+        - id: orderservice
+          uri: lb://ORDERSERVICE
+          predicates:
+            - Path=/api/orders/**
+
+      default-filters:
+        - TokenRelay
+
+
+eureka:
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+
+server:
+  port: 8083
+management:
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+
